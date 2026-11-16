@@ -1,0 +1,1568 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"/>
+<meta name="apple-mobile-web-app-capable" content="yes"/>
+<meta name="format-detection" content="telephone=no"/>
+<title>測驗島・科學第1至4課</title>
+<style>
+:root{
+  --bg:#e8f5e9;--card:#fff;--accent:#43a047;--text:#1b5e20;--muted:#558b2f;
+  --ok:#2e7d32;--bad:#ef6c00;--star:#f9a825;--shadow:0 4px 14px rgba(27,94,32,.15);
+  --dash:#a5d6a7;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+html,body{margin:0}
+body{
+  min-height:100dvh;font-family:"PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif;
+  background:linear-gradient(180deg,#c8e6c9 0%,var(--bg) 45%,#fff8e1 100%);color:var(--text);
+  padding:max(12px,env(safe-area-inset-top)) max(14px,env(safe-area-inset-right)) max(36px,env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left));
+  -webkit-user-select:none;user-select:none;
+}
+h1{margin:6px 0;font-size:1.5rem;text-align:center}
+h2{margin:0 0 10px;font-size:1.28rem;text-align:center}
+.sub,.hint{text-align:center;color:var(--muted);font-size:.98rem;margin:4px 0 12px;line-height:1.45;font-weight:600}
+.screen{display:none;max-width:560px;margin:0 auto}
+.screen.on{display:block}
+.card{background:var(--card);border-radius:16px;padding:14px 12px;box-shadow:var(--shadow);
+font-weight:700;text-align:center;border:3px solid transparent;cursor:pointer;-webkit-user-select:none;user-select:none}
+.btn{appearance:none;border:none;background:var(--accent);color:#fff;font:700 1.1rem inherit;
+padding:12px 22px;border-radius:999px;cursor:pointer;box-shadow:var(--shadow);margin:6px;min-height:44px}
+.btn:active{transform:scale(.97)}
+.btn:disabled{opacity:.45;pointer-events:none}
+.btn.ghost{background:#fff;color:var(--accent);border:2px solid var(--accent)}
+.btn.row{display:block;width:100%;margin:8px 0}
+.island-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0}
+.island{min-height:132px;padding:16px 10px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px}
+.island .ico{font-size:2rem;line-height:1}
+.island .lv{font-size:.88rem;color:var(--muted);font-weight:600}
+.island.done{border-color:var(--ok);background:#f1f8e9}
+.island.locked{opacity:.55}
+.map-grid{display:grid;gap:10px}
+.map-item{display:flex;align-items:center;gap:12px;padding:14px;text-align:left;font-size:1.12rem;min-height:64px}
+.map-item .num{width:40px;height:40px;border-radius:50%;background:#c8e6c9;display:flex;align-items:center;justify-content:center;font-size:1.2rem;flex-shrink:0}
+.map-item.done{opacity:.9;border-color:var(--ok)}
+.map-item.done .num{background:#a5d6a7}
+.fb{min-height:48px;text-align:center;font-size:1.08rem;font-weight:700;margin:10px 0;line-height:1.4}
+.fb.ok{color:var(--ok)}.fb.bad{color:var(--bad)}
+.topbar{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;gap:8px}
+.stars{color:var(--star);font-size:1.2rem;letter-spacing:2px}
+.board{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.col-t{font-weight:700;text-align:center;font-size:1.05rem}
+.parts,.funcs{display:flex;flex-direction:column;gap:10px}
+.part,.func{font-size:1.05rem;font-weight:600;line-height:1.35;min-height:70px;display:flex;align-items:center;justify-content:center}
+.part{font-size:1.35rem}
+.selected{outline:3px solid var(--accent);outline-offset:2px;transform:scale(1.02)}
+.matched{opacity:.4;pointer-events:none;border-color:var(--ok)!important;background:#e8f5e9}
+.shake{animation:shake .4s;border-color:var(--bad)!important}
+@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.sort-list{display:flex;flex-direction:column;gap:8px}
+.sort-row{display:flex;align-items:center;gap:8px}
+.sort-row .ord{width:36px;height:36px;border-radius:50%;background:#fff;border:2px solid #a5d6a7;
+display:flex;align-items:center;justify-content:center;font-weight:800;flex-shrink:0}
+.sort-card{flex:1;font-size:1.05rem;line-height:1.35;padding:12px;text-align:left;min-height:48px}
+.sort-btns{display:flex;flex-direction:column;gap:4px}
+.sort-btns button{appearance:none;border:none;background:#c8e6c9;border-radius:8px;width:40px;height:30px;
+font-size:1rem;font-weight:800;color:var(--text);cursor:pointer}
+.choices{display:flex;flex-direction:column;gap:10px;margin:12px 0}
+.choice{font-size:1.08rem;line-height:1.4;padding:14px;text-align:left;font-weight:600;min-height:48px}
+.choice.correct{border-color:var(--ok);background:#e8f5e9}
+.choice.wrong{border-color:var(--bad);background:#fff3e0}
+.choice.picked{outline:3px solid var(--accent);outline-offset:2px;background:#e8f5e9}
+.qbox{background:#FFF4C2;border:2px solid #E8D48B;border-radius:16px;padding:16px;box-shadow:var(--shadow);margin-bottom:12px;font-size:1.15rem;line-height:1.45;font-weight:600}
+.progress{text-align:center;font-size:.95rem;color:var(--muted);margin-bottom:8px;font-weight:600}
+.sentence{background:var(--card);border-radius:16px;padding:16px;box-shadow:var(--shadow);font-size:1.15rem;line-height:1.8;font-weight:600;margin-bottom:12px}
+.blank{display:inline-block;min-width:2.2em;border-bottom:3px solid var(--accent);margin:0 2px;text-align:center;color:var(--accent);cursor:pointer;padding:0 4px}
+.blank.filled{border-color:var(--ok);color:var(--ok)}
+.bank{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:12px 0}
+.chip{background:#fff;border:2px solid #a5d6a7;border-radius:12px;padding:10px 14px;font-size:1.15rem;font-weight:800;cursor:pointer;box-shadow:var(--shadow);min-height:44px;display:inline-flex;align-items:center}
+.chip.used{opacity:.35;pointer-events:none}
+.chip.gone{visibility:hidden;pointer-events:none}
+.sum-card{background:var(--card);border-radius:20px;padding:18px;box-shadow:var(--shadow);text-align:center}
+.sum-card ul{text-align:left;padding-left:1.2em;line-height:1.5}
+.weak{background:#fff8e1;border-radius:12px;padding:12px;margin-top:12px;text-align:left;font-size:1.02rem;line-height:1.5}
+.emoji-big{font-size:2.4rem;margin:8px 0}
+.drop-row{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
+.drop-row.three{grid-template-columns:1fr 1fr 1fr}
+.drop-zone{min-height:150px;border:3px dashed var(--dash);border-radius:16px;padding:8px;background:rgba(255,255,255,.72)}
+.drop-zone .zt{font-weight:800;text-align:center;margin-bottom:6px;font-size:1.08rem}
+.drop-zone.over{background:#c8e6c9;border-style:solid}
+.drop-zone .placed{margin:6px 0;padding:8px;font-size:.98rem;min-height:40px}
+.pool{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:8px;min-height:52px}
+.item-chip{min-height:48px;padding:10px 14px;font-size:1.05rem;touch-action:none}
+.item-chip.dragging{opacity:.35}
+.drag-ghost{position:fixed;z-index:80;pointer-events:none;opacity:.95;margin:0;transform:translate(-50%,-50%)}
+.table{width:100%;border-collapse:separate;border-spacing:6px;margin:8px 0}
+.table th,.table td{background:#fff;border-radius:12px;padding:10px 6px;text-align:center;box-shadow:var(--shadow);font-weight:700}
+.table th{background:#c8e6c9;font-size:.95rem}
+.cell-btns{display:flex;flex-direction:column;gap:6px}
+.cell-btns .card{padding:10px 6px;min-height:44px;font-size:1rem}
+.aqhi{display:flex;border-radius:12px;overflow:hidden;margin:8px 0 14px;box-shadow:var(--shadow)}
+.aqhi span{flex:1;text-align:center;padding:8px 2px;color:#fff;font-size:.78rem;font-weight:800;line-height:1.3}
+.lesson-tag{text-align:center;font-size:.9rem;color:var(--muted);font-weight:700;margin:0 0 6px}
+.board.compact-board .part,.board.compact-board .func{min-height:52px;font-size:1rem;padding:8px 8px}
+.home-note{background:rgba(255,255,255,.7);border-radius:14px;padding:10px 12px;font-size:.92rem;line-height:1.45;color:var(--muted);font-weight:600;margin-top:8px}
+@media (max-width:360px){
+  h1{font-size:1.32rem}h2{font-size:1.15rem}
+  .island{min-height:118px;padding:12px 8px}
+  .drop-row.three{grid-template-columns:1fr; }
+}
+</style>
+</head>
+<body>
+<div id="home" class="screen on">
+  <h1>🏝️ 測驗島</h1>
+  <p class="sub">科學溫習・第1至4課<br/>可以只玩一課，或者由第1課闖到第4課</p>
+  <div class="island-grid" id="islands"></div>
+  <button class="btn row" id="btnStartAll">由第1課闖到第4課 🚀</button>
+  <button class="btn ghost row" id="btnMixed">🏆 四課小綜合</button>
+  <button class="btn ghost row" id="btnSummary" style="display:none">看家長摘要 ⭐</button>
+  <p class="home-note">玩法：在島上選擇一課進入關卡地圖；或者按綠色按鈕，由第1課玩到第4課，最後會進入「四課小綜合」。答錯會有提示，可以重玩單一關卡。</p>
+</div>
+
+<div id="lessonMap" class="screen">
+  <div class="topbar">
+    <button class="btn ghost" id="btnMapHome" style="padding:8px 14px;font-size:.95rem">← 首頁</button>
+    <div class="stars" id="mapStars"></div>
+  </div>
+  <h2 id="mapTitle"></h2>
+  <p class="hint" id="mapHint">可以選擇單一關卡，或者由第1關開始闖這一課</p>
+  <div class="map-grid" id="map"></div>
+  <button class="btn row" id="btnStartLesson">開始本課闖關 🚀</button>
+</div>
+
+<div id="level" class="screen">
+  <div class="topbar">
+    <button class="btn ghost" id="btnHome" style="padding:8px 14px;font-size:.95rem">← 返回</button>
+    <div class="stars" id="lvlStars"></div>
+  </div>
+  <p class="lesson-tag" id="lvlTag"></p>
+  <h2 id="lvlTitle"></h2>
+  <p class="progress" id="lvlProgress"></p>
+  <div id="lvlBody"></div>
+  <div class="fb" id="lvlFb"></div>
+  <div id="lvlActions" style="text-align:center"></div>
+</div>
+
+<div id="summary" class="screen">
+  <div class="sum-card">
+    <div class="emoji-big" id="sumEmoji">🎀</div>
+    <h2>家長摘要</h2>
+    <p id="sumScore" style="font-size:1.3rem;font-weight:800"></p>
+    <p id="sumStars" class="stars" style="font-size:1.6rem"></p>
+    <p id="sumMsg" style="line-height:1.45"></p>
+    <div class="weak" id="sumByLesson"></div>
+    <div class="weak" id="sumWeak"></div>
+    <button class="btn" id="btnReplayAll" style="margin-top:16px">再玩全部 🌱</button>
+    <button class="btn ghost" id="btnBackHome">返回首頁</button>
+  </div>
+</div>
+<script>
+(function(){
+"use strict";
+
+const LESSONS = [
+  {id:1, name:'生物和非生物', icon:'🌱', count:4},
+  {id:2, name:'觀察動物', icon:'🐾', count:4},
+  {id:3, name:'動手種植物', icon:'🌿', count:6},
+  {id:4, name:'愛護環境', icon:'🌏', count:6}
+];
+
+const LEVELS = {
+  1:[
+    {id:'1-1', name:'分類投放', icon:'📦', run:'l1classify'},
+    {id:'1-2', name:'想想看', icon:'💭', run:'l1think'},
+    {id:'1-3', name:'三可以', icon:'3️⃣', run:'l1can'},
+    {id:'1-4', name:'小綜合', icon:'✅', run:'l1mini'}
+  ],
+  2:[
+    {id:'2-1', name:'動物與食物', icon:'🍽️', run:'l2food'},
+    {id:'2-2', name:'能量用途', icon:'⚡', run:'l2energy'},
+    {id:'2-3', name:'保護棲息地', icon:'🌳', run:'l2habitat'},
+    {id:'2-4', name:'遇危險反應', icon:'🐢', run:'l2danger'}
+  ],
+  3:[
+    {id:'3-1', name:'葉莖根配對', icon:'🍃', run:'l3parts'},
+    {id:'3-2', name:'綠豆成長排序', icon:'🫘', run:'l3sort'},
+    {id:'3-3', name:'西芹實驗偵探', icon:'🥬', run:'l3celery'},
+    {id:'3-4', name:'向光大冒險', icon:'☀️', run:'l3light'},
+    {id:'3-5', name:'詞庫衝關', icon:'📝', run:'l3vocab'},
+    {id:'3-6', name:'小綜合', icon:'✅', run:'l3mini'}
+  ],
+  4:[
+    {id:'4-1', name:'水污染來源', icon:'💧', run:'l4water'},
+    {id:'4-2', name:'影響和禁令', icon:'🚫', run:'l4effect'},
+    {id:'4-3', name:'空氣污染來源', icon:'💨', run:'l4air'},
+    {id:'4-4', name:'減污做法', icon:'🚶', run:'l4reduce'},
+    {id:'4-5', name:'空氣質素指數', icon:'📊', run:'l4aqhi'},
+    {id:'4-6', name:'減塑護環境', icon:'♻️', run:'l4plastic'}
+  ]
+};
+
+const MIXED_ID = 'mix';
+
+const state = {
+  done:{},
+  mode:'pick', /* pick | lesson-seq | all-seq */
+  lessonId:1,
+  seqLesson:0,
+  seqLevel:0
+};
+
+let playGen = 0;
+let laterTimers = [];
+
+function $(id){return document.getElementById(id)}
+function show(id){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('on'));
+  $(id).classList.add('on');
+  window.scrollTo(0,0);
+}
+function shuffle(a){const x=a.slice();for(let i=x.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[x[i],x[j]]=[x[j],x[i]]}return x}
+function pick(a){return a[Math.floor(Math.random()*a.length)]}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function later(fn, ms){
+  const gen=playGen;
+  const t=setTimeout(()=>{if(gen===playGen)fn()},ms);
+  laterTimers.push(t);
+  return t;
+}
+function clearLaters(){laterTimers.forEach(clearTimeout);laterTimers=[]}
+const praise=['答對了！很棒 🌟','YES！好清楚 👏','答對了！加油 💪','真棒！🎀'];
+const gentle=['不要緊，再想一想～','差一點，再試一次吧','慢慢來，你做得到'];
+
+function lessonDone(id){
+  return LEVELS[id].every(L=>state.done[L.id]);
+}
+function allLessonsDone(){return LESSONS.every(L=>lessonDone(L.id))}
+function mixedDone(){return !!state.done[MIXED_ID]}
+
+function starsFor(c,t){
+  if(t<=0)return '';
+  const p=c/t;
+  return p>=0.85?'⭐⭐⭐':p>=0.6?'⭐⭐':'⭐';
+}
+
+function renderHome(){
+  const box=$('islands');
+  box.innerHTML='';
+  LESSONS.forEach(L=>{
+    const done=lessonDone(L.id);
+    const el=document.createElement('div');
+    el.className='card island'+(done?' done':'');
+    el.setAttribute('role','button');
+    el.innerHTML=`<div class="ico">${L.icon}</div><div>第${L.id}課</div><div>${esc(L.name)}</div><div class="lv">${done?'已完成 · 可重玩':L.count+' 關'}</div>`;
+    el.onclick=()=>openLessonMap(L.id);
+    box.appendChild(el);
+  });
+  const ready=allLessonsDone();
+  $('btnMixed').textContent = ready||mixedDone() ? '🏆 四課小綜合' : '🏆 四課小綜合（完成四課後可玩）';
+  $('btnSummary').style.display = mixedDone()?'block':'none';
+}
+
+function openLessonMap(lessonId){
+  state.lessonId=lessonId;
+  state.mode='pick';
+  renderLessonMap();
+  show('lessonMap');
+}
+
+function renderLessonMap(){
+  const lesson=LESSONS.find(x=>x.id===state.lessonId);
+  $('mapTitle').textContent=`${lesson.icon} 第${lesson.id}課・${lesson.name}`;
+  const map=$('map');
+  map.innerHTML='';
+  LEVELS[lesson.id].forEach((L,i)=>{
+    const d=state.done[L.id];
+    const el=document.createElement('div');
+    el.className='card map-item'+(d?' done':'');
+    const sub=d?`已完成 ${d.correct}/${d.total} · 可重玩`:'未開始';
+    el.innerHTML=`<div class="num">${d?'★':(i+1)}</div><div><div>${L.icon} ${esc(L.name)}</div>
+      <div style="font-size:.9rem;color:var(--muted);font-weight:600">${esc(sub)}</div></div>`;
+    el.onclick=()=>startLevel(lesson.id, L.id, 'pick');
+    map.appendChild(el);
+  });
+}
+
+$('btnStartAll').onclick=()=>{
+  state.done={};
+  state.mode='all-seq';
+  state.seqLesson=0;
+  state.seqLevel=0;
+  const L=LESSONS[0];
+  startLevel(L.id, LEVELS[L.id][0].id, 'all-seq');
+};
+$('btnMixed').onclick=()=>startLevel(0, MIXED_ID, 'pick');
+$('btnSummary').onclick=()=>showSummary();
+$('btnMapHome').onclick=()=>{show('home');renderHome()};
+$('btnHome').onclick=()=>{
+  clearLaters();playGen++;
+  if(state.mode==='all-seq'){show('home');renderHome();return}
+  if(state.lessonId){renderLessonMap();show('lessonMap');return}
+  show('home');renderHome();
+};
+$('btnStartLesson').onclick=()=>{
+  const id=state.lessonId;
+  state.mode='lesson-seq';
+  state.seqLevel=0;
+  startLevel(id, LEVELS[id][0].id, 'lesson-seq');
+};
+$('btnReplayAll').onclick=()=>{
+  state.done={};
+  state.mode='all-seq';
+  state.seqLesson=0;
+  state.seqLevel=0;
+  renderHome();
+  startLevel(1, LEVELS[1][0].id, 'all-seq');
+};
+$('btnBackHome').onclick=()=>{show('home');renderHome()};
+
+function finishLevel(key, correct, total, weakLabel, lessonId){
+  const weak = total>0 && correct/total < 0.67;
+  state.done[key]={correct,total,weak,weakLabel:weak?weakLabel:null,lessonId:lessonId||0};
+  $('lvlStars').textContent=starsFor(correct,total);
+
+  if(state.mode==='all-seq'){
+    if(key===MIXED_ID){later(showSummary,800);return}
+    const lesson=LESSONS[state.seqLesson];
+    const lvls=LEVELS[lesson.id];
+    state.seqLevel++;
+    if(state.seqLevel<lvls.length){
+      later(()=>startLevel(lesson.id, lvls[state.seqLevel].id, 'all-seq'),750);
+      return;
+    }
+    state.seqLesson++;
+    state.seqLevel=0;
+    if(state.seqLesson<LESSONS.length){
+      const next=LESSONS[state.seqLesson];
+      later(()=>startLevel(next.id, LEVELS[next.id][0].id, 'all-seq'),850);
+      return;
+    }
+    later(()=>startLevel(0, MIXED_ID, 'all-seq'),850);
+    return;
+  }
+
+  if(state.mode==='lesson-seq'){
+    const lvls=LEVELS[state.lessonId];
+    state.seqLevel++;
+    if(state.seqLevel<lvls.length){
+      later(()=>startLevel(state.lessonId, lvls[state.seqLevel].id, 'lesson-seq'),750);
+      return;
+    }
+    later(()=>{
+      renderLessonMap();
+      show('lessonMap');
+      if(allLessonsDone() && !mixedDone()){
+        // offer mixed on map via home
+      }
+    },700);
+    return;
+  }
+
+  $('lvlActions').innerHTML=`<button class="btn" id="btnNextHome">返回地圖</button>`;
+  $('btnNextHome').onclick=()=>{
+    if(key===MIXED_ID){showSummary();return}
+    if(state.lessonId){renderLessonMap();show('lessonMap')}
+    else{show('home');renderHome()}
+  };
+}
+
+function startLevel(lessonId, levelId, mode){
+  clearLaters();
+  playGen++;
+  state.mode=mode||'pick';
+  if(levelId!==MIXED_ID) state.lessonId=lessonId;
+
+  if(levelId===MIXED_ID && !allLessonsDone() && state.mode!=='all-seq'){
+    show('home');renderHome();
+    // toast via temporary note: use a simple in-page hint instead of alert
+    const n=document.createElement('p');
+    n.className='hint';
+    n.style.color='var(--bad)';
+    n.textContent='請先完成第1至第4課的全部關卡，才可以玩四課小綜合。';
+    const old=$('home').querySelector('.tmp-lock');
+    if(old)old.remove();
+    n.classList.add('tmp-lock');
+    $('btnMixed').insertAdjacentElement('afterend', n);
+    setTimeout(()=>{if(n.parentNode)n.remove()},3200);
+    return;
+  }
+
+  show('level');
+  $('lvlFb').textContent='';
+  $('lvlFb').className='fb';
+  $('lvlActions').innerHTML='';
+  $('lvlStars').textContent='';
+  $('lvlBody').innerHTML='';
+
+  if(levelId===MIXED_ID){
+    $('lvlTag').textContent='四課概念混合';
+    $('lvlTitle').textContent='🏆 四課小綜合';
+    runMixed();
+    return;
+  }
+
+  const lesson=LESSONS.find(x=>x.id===lessonId);
+  const L=LEVELS[lessonId].find(x=>x.id===levelId);
+  const idx=LEVELS[lessonId].findIndex(x=>x.id===levelId)+1;
+  $('lvlTag').textContent=`第${lesson.id}課 ${lesson.name} · 第${idx}/${LEVELS[lessonId].length}關`;
+  $('lvlTitle').textContent=`${L.icon} ${L.name}`;
+  RUNNERS[L.run]();
+}
+
+/* ===== shared UI helpers ===== */
+function setFb(ok, msg){
+  $('lvlFb').textContent=msg;
+  $('lvlFb').className=ok?'fb ok':'fb bad';
+}
+
+function shuffleMCQ(qs){
+  return shuffle(qs).map(Q=>{
+    const opts=Q.opts.map((t,i)=>({t,ok:i===Q.ans}));
+    const sh=shuffle(opts);
+    return {q:Q.q, tip:Q.tip, opts:sh.map(o=>o.t), ans:sh.findIndex(o=>o.ok), tf:Q.tf};
+  });
+}
+
+function runMCQ({qs, key, lessonId, weakLabel, totalStars}){
+  const list=shuffleMCQ(qs);
+  let i=0, correct=0, locked=false;
+  function draw(){
+    locked=false;
+    $('lvlProgress').textContent=`題目 ${i+1} / ${list.length}`;
+    const Q=list[i];
+    $('lvlBody').innerHTML='';
+    const qbox=document.createElement('div');
+    qbox.className='qbox';
+    qbox.textContent=Q.q;
+    const ch=document.createElement('div');
+    ch.className='choices';
+    ch.id='ch';
+    Q.opts.forEach((t,idx)=>{
+      const b=document.createElement('div');
+      b.className='card choice';
+      b.textContent=t;
+      b.onclick=()=>{
+        if(locked)return;
+        locked=true;
+        ch.querySelectorAll('.choice').forEach(c=>c.style.pointerEvents='none');
+        if(idx===Q.ans){
+          correct++;
+          b.classList.add('correct');
+          setFb(true, pick(praise));
+        }else{
+          b.classList.add('wrong');
+          ch.children[Q.ans].classList.add('correct');
+          setFb(false, pick(gentle)+' '+Q.tip);
+        }
+        later(()=>{
+          i++;
+          if(i<list.length)draw();
+          else{
+            $('lvlStars').textContent=starsFor(correct,list.length);
+            finishLevel(key,correct,list.length,weakLabel,lessonId);
+          }
+        },900);
+      };
+      ch.appendChild(b);
+    });
+    $('lvlBody').appendChild(qbox);
+    $('lvlBody').appendChild(ch);
+    $('lvlActions').innerHTML='';
+  }
+  draw();
+}
+
+function runTF({qs, key, lessonId, weakLabel}){
+  const list=shuffle(qs);
+  let i=0, correct=0, locked=false;
+  function draw(){
+    locked=false;
+    $('lvlProgress').textContent=`判斷題 ${i+1} / ${list.length}`;
+    const Q=list[i];
+    $('lvlBody').innerHTML='';
+    const qbox=document.createElement('div');
+    qbox.className='qbox';
+    qbox.textContent=Q.q;
+    const ch=document.createElement('div');
+    ch.className='choices';
+    const opts=shuffle([{v:true,t:'✓ 正確'},{v:false,t:'✗ 不正確'}]);
+    opts.forEach(o=>{
+      const b=document.createElement('div');
+      b.className='card choice';
+      b.dataset.v=o.v?'1':'0';
+      b.textContent=o.t;
+      b.onclick=()=>{
+        if(locked)return;
+        locked=true;
+        ch.querySelectorAll('.choice').forEach(c=>c.style.pointerEvents='none');
+        if(o.v===Q.tf){
+          correct++;
+          b.classList.add('correct');
+          setFb(true, pick(praise)+' 🎀');
+        }else{
+          b.classList.add('wrong');
+          ch.querySelector(`.choice[data-v="${Q.tf?1:0}"]`).classList.add('correct');
+          setFb(false, pick(gentle)+' '+Q.tip);
+        }
+        later(()=>{
+          i++;
+          if(i<list.length)draw();
+          else{
+            $('lvlStars').textContent=starsFor(correct,list.length);
+            finishLevel(key,correct,list.length,weakLabel,lessonId);
+          }
+        },850);
+      };
+      ch.appendChild(b);
+    });
+    $('lvlBody').appendChild(qbox);
+    $('lvlBody').appendChild(ch);
+  }
+  draw();
+}
+
+function runMatch({pairs, prompt, key, lessonId, weakLabel, leftTitle, rightTitle}){
+  const lefts=shuffle(pairs.map(p=>({id:p.id,text:p.left})));
+  const rights=shuffle(pairs.map(p=>({id:p.id,text:p.right,tip:p.tip})));
+  let selected=null, matched=new Set(), wrong=0, firstWrong=new Set();
+  $('lvlProgress').textContent=prompt||'先按左邊，再按右邊配對';
+  const compact=pairs.length>=6?' compact-board':'';
+  $('lvlBody').innerHTML=`<div class="board${compact}">
+    <div class="col-t">${esc(leftTitle||'左邊')}</div>
+    <div class="col-t">${esc(rightTitle||'右邊')}</div>
+    <div class="parts" id="parts"></div>
+    <div class="funcs" id="funcs"></div>
+  </div>`;
+  const parts=$('parts'), funcs=$('funcs');
+  lefts.forEach(p=>{
+    const el=document.createElement('div');
+    el.className='card part';
+    el.dataset.id=p.id;
+    el.textContent=p.text;
+    el.onclick=()=>{
+      if(matched.has(p.id))return;
+      document.querySelectorAll('.selected').forEach(c=>c.classList.remove('selected'));
+      selected=p.id;
+      el.classList.add('selected');
+      setFb(true,'現在選擇右邊對應的一項～');
+      $('lvlFb').className='fb';
+    };
+    parts.appendChild(el);
+  });
+  rights.forEach(p=>{
+    const el=document.createElement('div');
+    el.className='card func';
+    el.dataset.id=p.id;
+    el.textContent=p.text;
+    el.onclick=()=>{
+      if(matched.has(p.id))return;
+      if(!selected){setFb(false,'請先按左邊的一項');return}
+      if(selected===p.id){
+        matched.add(p.id);
+        el.classList.add('matched');
+        Array.from(document.querySelectorAll('.part')).find(el=>el.dataset.id===p.id).classList.add('matched');
+        document.querySelectorAll('.selected').forEach(c=>c.classList.remove('selected'));
+        selected=null;
+        setFb(true, pick(praise));
+        if(matched.size===pairs.length){
+          const correct=Math.max(0, pairs.length-firstWrong.size);
+          $('lvlStars').textContent=starsFor(correct,pairs.length);
+          later(()=>finishLevel(key,correct,pairs.length,weakLabel,lessonId),500);
+        }
+      }else{
+        wrong++;
+        firstWrong.add(selected);
+        el.classList.add('shake');
+        later(()=>el.classList.remove('shake'),400);
+        const tip=pairs.find(x=>x.id===selected);
+        setFb(false, pick(gentle)+' '+(tip&&tip.tip?tip.tip:'請再配對一次'));
+      }
+    };
+    funcs.appendChild(el);
+  });
+}
+
+function runSort({steps, prompt, okMsg, badTip, key, lessonId, weakLabel}){
+  let order=shuffle(steps.map(s=>({...s})));
+  let attempts=0;
+  $('lvlProgress').textContent=prompt||'用 ▲▼ 調好正確次序，再按「檢查」';
+  function draw(){
+    $('lvlBody').innerHTML='<div class="sort-list" id="sortList"></div>';
+    const list=$('sortList');
+    order.forEach((s,i)=>{
+      const row=document.createElement('div');
+      row.className='sort-row';
+      const ord=document.createElement('div');ord.className='ord';ord.textContent=String(i+1);
+      const card=document.createElement('div');card.className='card sort-card';card.textContent=s.text;
+      const btns=document.createElement('div');btns.className='sort-btns';
+      const up=document.createElement('button');up.type='button';up.textContent='▲';up.setAttribute('aria-label','上移');
+      const down=document.createElement('button');down.type='button';down.textContent='▼';down.setAttribute('aria-label','下移');
+      up.onclick=()=>{if(i===0)return;[order[i-1],order[i]]=[order[i],order[i-1]];draw()};
+      down.onclick=()=>{if(i===order.length-1)return;[order[i+1],order[i]]=[order[i],order[i+1]];draw()};
+      btns.appendChild(up);btns.appendChild(down);
+      row.appendChild(ord);row.appendChild(card);row.appendChild(btns);
+      list.appendChild(row);
+    });
+  }
+  draw();
+  $('lvlActions').innerHTML=`<button class="btn" id="chkSort">檢查次序</button>`;
+  $('chkSort').onclick=()=>{
+    attempts++;
+    const ok=order.every((s,i)=>s.id===i+1);
+    if(ok){
+      setFb(true, pick(praise)+' '+(okMsg||''));
+      $('chkSort').disabled=true;
+      const correct=attempts===1?1:0;
+      $('lvlStars').textContent=starsFor(correct,1);
+      later(()=>finishLevel(key,correct,1,weakLabel,lessonId),500);
+    }else{
+      setFb(false, pick(gentle)+' '+badTip);
+    }
+  };
+}
+
+/* drag + tap-to-place classify */
+function runClassify({items, zones, prompt, key, lessonId, weakLabel, tipAll}){
+  const poolItems=shuffle(items.map(x=>({...x})));
+  const placed={};
+  const firstOk={};
+  let selected=null;
+  let drag=null;
+  $('lvlProgress').textContent=prompt||'可以拖入格子，或者先按物品再按格子';
+
+  function render(){
+    const body=$('lvlBody');
+    body.innerHTML='';
+    const row=document.createElement('div');
+    row.className='drop-row'+(zones.length>=3?' three':'');
+    zones.forEach(z=>{
+      const zone=document.createElement('div');
+      zone.className='drop-zone';
+      zone.dataset.zone=z.id;
+      const t=document.createElement('div');t.className='zt';t.textContent=z.label;
+      zone.appendChild(t);
+      items.filter(it=>placed[it.id]===z.id).forEach(it=>{
+        const c=document.createElement('div');
+        c.className='card placed';
+        c.textContent=it.label;
+        zone.appendChild(c);
+      });
+      zone.addEventListener('pointerup', ev=>{
+        if(drag)return;
+        if(selected){tryPlace(selected,z.id);selected=null;highlight()}
+      });
+      row.appendChild(zone);
+    });
+    const lab=document.createElement('p');
+    lab.className='hint';
+    lab.textContent='尚未分類：';
+    const pool=document.createElement('div');
+    pool.className='pool';
+    pool.id='pool';
+    poolItems.filter(it=>!placed[it.id]).forEach(it=>{
+      const c=document.createElement('div');
+      c.className='card chip item-chip'+(selected===it.id?' selected':'');
+      c.textContent=it.label;
+      c.dataset.id=it.id;
+      bindDrag(c,it);
+      pool.appendChild(c);
+    });
+    body.appendChild(row);
+    body.appendChild(lab);
+    body.appendChild(pool);
+  }
+
+  function highlight(){
+    document.querySelectorAll('.item-chip').forEach(el=>{
+      el.classList.toggle('selected', el.dataset.id===selected);
+    });
+  }
+
+  function tryPlace(itemId, zoneId){
+    const it=items.find(x=>x.id===itemId);
+    if(!it||placed[it.id])return;
+    if(it.zone===zoneId){
+      if(!(it.id in firstOk)) firstOk[it.id]=true;
+      placed[it.id]=zoneId;
+      selected=null;
+      setFb(true, pick(praise));
+      render();
+      if(Object.keys(placed).length===items.length){
+        const correct=items.filter(x=>firstOk[x.id]).length;
+        $('lvlStars').textContent=starsFor(correct,items.length);
+        later(()=>finishLevel(key,correct,items.length,weakLabel,lessonId),600);
+      }
+    }else{
+      if(!(it.id in firstOk)) firstOk[it.id]=false;
+      setFb(false, pick(gentle)+' '+(it.tip||tipAll||'再想一想它應放在哪一格'));
+      const z=document.querySelector('.drop-zone[data-zone="'+zoneId+'"]');
+      if(z){z.classList.add('shake');later(()=>z.classList.remove('shake'),400)}
+    }
+  }
+
+  function bindDrag(el,it){
+    el.addEventListener('pointerdown', ev=>{
+      if(placed[it.id])return;
+      ev.preventDefault();
+      selected=it.id;
+      highlight();
+      const startX=ev.clientX, startY=ev.clientY;
+      let moved=false, ghost=null;
+      el.setPointerCapture(ev.pointerId);
+      function move(e){
+        const dx=e.clientX-startX, dy=e.clientY-startY;
+        if(!moved && (Math.abs(dx)+Math.abs(dy)>12)){
+          moved=true;
+          drag={id:it.id};
+          el.classList.add('dragging');
+          ghost=el.cloneNode(true);
+          ghost.className='card chip item-chip drag-ghost';
+          document.body.appendChild(ghost);
+        }
+        if(ghost){
+          ghost.style.left=e.clientX+'px';
+          ghost.style.top=e.clientY+'px';
+          document.querySelectorAll('.drop-zone').forEach(z=>z.classList.remove('over'));
+          const hit=document.elementFromPoint(e.clientX,e.clientY);
+          const zone=hit&&hit.closest&&hit.closest('.drop-zone');
+          if(zone)zone.classList.add('over');
+        }
+      }
+      function up(e){
+        el.releasePointerCapture(e.pointerId);
+        el.removeEventListener('pointermove', move);
+        el.removeEventListener('pointerup', up);
+        el.removeEventListener('pointercancel', up);
+        document.querySelectorAll('.drop-zone').forEach(z=>z.classList.remove('over'));
+        if(ghost)ghost.remove();
+        el.classList.remove('dragging');
+        if(moved){
+          const hit=document.elementFromPoint(e.clientX,e.clientY);
+          const zone=hit&&hit.closest&&hit.closest('.drop-zone');
+          drag=null;
+          if(zone){tryPlace(it.id, zone.dataset.zone);selected=null;highlight()}
+        }else{
+          drag=null;
+          selected=it.id;
+          highlight();
+          setFb(true,'現在按上面其中一個格子～');
+          $('lvlFb').className='fb';
+        }
+      }
+      el.addEventListener('pointermove', move);
+      el.addEventListener('pointerup', up);
+      el.addEventListener('pointercancel', up);
+    });
+  }
+
+  render();
+}
+
+function runWordBank({sentenceLead, answers, extra, prompt, key, lessonId, weakLabel}){
+  /* place all required words into blanks, order doesn't matter unless specified */
+  const need=answers.slice();
+  const bank=shuffle(answers.concat(extra||[]));
+  const filled=[];
+  let chosen=null;
+  $('lvlProgress').textContent=prompt||'先按詞庫，再按空格填入';
+
+  function draw(){
+    $('lvlBody').innerHTML='';
+    const sent=document.createElement('div');
+    sent.className='sentence';
+    sent.appendChild(document.createTextNode(sentenceLead));
+    need.forEach((_,i)=>{
+      if(i>0) sent.appendChild(document.createTextNode('、'));
+      const sp=document.createElement('span');
+      sp.className='blank'+(filled[i]?' filled':'');
+      sp.dataset.i=String(i);
+      sp.textContent=filled[i]||'？';
+      sp.onclick=()=>{
+        if(filled[i])return;
+        if(!chosen){setFb(false,'請先在下面詞庫選一個詞');return}
+        const word=chosen;
+        chosen=null;
+        if(answers.includes(word) && !filled.includes(word)){
+          filled[i]=word;
+          setFb(true, pick(praise));
+          if(filled.filter(Boolean).length===answers.length){
+            /* success if all required words used (order free) */
+            const ok=answers.every(a=>filled.includes(a));
+            const correct=ok?answers.length:0;
+            later(()=>finishLevel(key, correct, answers.length, weakLabel, lessonId),600);
+          }
+          draw();
+        }else{
+          setFb(false, pick(gentle)+' 生命過程是：生長與修復、活動、繁殖。');
+          draw();
+        }
+      };
+      sent.appendChild(sp);
+    });
+    sent.appendChild(document.createTextNode('。'));
+    const lab=document.createElement('div');lab.className='hint';lab.textContent='詞庫（選一個再用）：';
+    const bankEl=document.createElement('div');bankEl.className='bank';
+    bank.forEach(w=>{
+      const c=document.createElement('div');
+      c.className='chip'+(filled.includes(w)?' used':'');
+      c.textContent=w;
+      c.onclick=()=>{
+        if(filled.includes(w))return;
+        chosen=w;
+        bankEl.querySelectorAll('.chip').forEach(x=>x.style.outline='');
+        c.style.outline='3px solid var(--accent)';
+        setFb(true,'現在按空格填入～');
+        $('lvlFb').className='fb';
+      };
+      bankEl.appendChild(c);
+    });
+    $('lvlBody').appendChild(sent);
+    $('lvlBody').appendChild(lab);
+    $('lvlBody').appendChild(bankEl);
+  }
+  draw();
+}
+
+
+/* ===== Lesson 1 ===== */
+function runL1Classify(){
+  runClassify({
+    key:'1-1', lessonId:1, weakLabel:'第1課・分類投放（生物／非生物）',
+    prompt:'把下面的東西放入「生物」或「非生物」。可以拖入格子，或者先按物品再按格子。',
+    tipAll:'記住：動物、植物和種子是生物；會動不一定是生物。',
+    zones:[{id:'live',label:'🌿 生物'},{id:'non',label:'🪨 非生物'}],
+    items:[
+      {id:'dog',label:'小狗',zone:'live',tip:'小狗是動物，有生命，所以是生物。'},
+      {id:'tree',label:'小樹',zone:'live',tip:'小樹是植物，有生命，所以是生物。'},
+      {id:'seed',label:'種子',zone:'live',tip:'種子是生物，它可以發芽、生長。'},
+      {id:'bin',label:'垃圾桶',zone:'non',tip:'垃圾桶是人造物，無生命，是非生物。'},
+      {id:'sign',label:'路牌',zone:'non',tip:'路牌是公園設施／人造物，是非生物。'},
+      {id:'spring',label:'搖搖樂',zone:'non',tip:'搖搖樂是公園設施，無生命，是非生物。'},
+      {id:'robodog',label:'機械狗',zone:'non',tip:'會動不一定是生物。機械狗會動，但是非生物。'},
+      {id:'fossil',label:'恐龍化石',zone:'non',tip:'恐龍化石不是現在的生物，所以是非生物。'}
+    ]
+  });
+}
+
+function runL1Think(){
+  runMCQ({
+    key:'1-2', lessonId:1, weakLabel:'第1課・想想看（機械狗／種子／化石）',
+    qs:[
+      {q:'機械狗是不是生物？',
+       opts:['不是生物','是生物','一定是，因為會動','和小狗一樣都是生物'],
+       ans:0, tip:'會動不一定是生物。機械狗會動，但是非生物。'},
+      {q:'種子是不是生物？',
+       opts:['是生物','不是生物','種子和石頭一樣無生命','要變成樹才算是生物'],
+       ans:0, tip:'種子是生物，可以發芽生長。'},
+      {q:'恐龍化石是不是生物？',
+       opts:['不是現在的生物','是生物，因為以前是恐龍','化石會生長和繁殖','化石和小樹一樣是生物'],
+       ans:0, tip:'恐龍化石不是現在的生物，所以不算是生物。'}
+    ]
+  });
+}
+
+function runL1Can(){
+  const rows=shuffle([
+    {id:'react', name:'對刺激做出反應', live:true, non:false,
+     tip:'生物可以對刺激做出反應；非生物不可以。'},
+    {id:'grow', name:'生長', live:true, non:false,
+     tip:'生物可以生長；非生物不可以。'},
+    {id:'repro', name:'繁殖', live:true, non:false,
+     tip:'生物可以繁殖；非生物不可以。'}
+  ]);
+  const firstOk={};
+  let answered=0, locked=false;
+  $('lvlProgress').textContent='看清楚對照表：每一格選「可以」或「不可以」';
+  const wrap=document.createElement('div');
+  const motto=document.createElement('p');
+  motto.className='hint';
+  motto.textContent='口訣：生物三可以：反應、生長和繁殖；非生物三不可以。';
+  const table=document.createElement('table');
+  table.className='table';
+  table.innerHTML='<thead><tr><th></th><th>生物</th><th>非生物</th></tr></thead>';
+  const tb=document.createElement('tbody');
+  rows.forEach(r=>{
+    const tr=document.createElement('tr');
+    const th=document.createElement('th');th.textContent=r.name;tr.appendChild(th);
+    [['live',r.live],['non',r.non]].forEach(([col,ansCan])=>{
+      const td=document.createElement('td');
+      const box=document.createElement('div');box.className='cell-btns';
+      box.dataset.row=r.id;box.dataset.col=col;
+      ;[{v:true,t:'可以'},{v:false,t:'不可以'}].forEach(o=>{
+        const b=document.createElement('div');
+        b.className='card';
+        b.textContent=o.t;
+        b.onclick=()=>{
+          if(box.dataset.done)return;
+          const key=r.id+'-'+col;
+          const ok=(o.v===ansCan);
+          if(!(key in firstOk)) firstOk[key]=ok;
+          box.dataset.done='1';
+          box.querySelectorAll('.card').forEach(c=>{c.style.pointerEvents='none';});
+          if(ok){
+            b.classList.add('correct');
+            setFb(true, pick(praise));
+          }else{
+            b.classList.add('wrong');
+            Array.from(box.querySelectorAll('.card')).find(c=>c.textContent===(ansCan?'可以':'不可以')).classList.add('correct');
+            setFb(false, pick(gentle)+' '+r.tip);
+          }
+          answered++;
+          if(answered===6){
+            const correct=Object.values(firstOk).filter(Boolean).length;
+            $('lvlStars').textContent=starsFor(correct,6);
+            later(()=>finishLevel('1-3',correct,6,'第1課・三可以（反應／生長／繁殖）',1),800);
+          }
+        };
+        box.appendChild(b);
+      });
+      td.appendChild(box);tr.appendChild(td);
+    });
+    tb.appendChild(tr);
+  });
+  table.appendChild(tb);
+  $('lvlBody').innerHTML='';
+  $('lvlBody').appendChild(motto);
+  $('lvlBody').appendChild(table);
+}
+
+function runL1Mini(){
+  runTF({
+    key:'1-4', lessonId:1, weakLabel:'第1課・小綜合判斷',
+    qs:[
+      {q:'小狗是生物。', tf:true, tip:'動物有生命，小狗是生物。'},
+      {q:'小樹是生物。', tf:true, tip:'植物有生命，小樹是生物。'},
+      {q:'會動就一定是生物。', tf:false, tip:'會動不一定是生物，例如機械狗會動但是非生物。'},
+      {q:'垃圾桶是生物。', tf:false, tip:'垃圾桶是人造物，無生命，是非生物。'},
+      {q:'搖搖樂可以生長、繁殖。', tf:false, tip:'非生物三不可以：不可以反應、生長、繁殖。'},
+      {q:'恐龍化石不是現在的生物。', tf:true, tip:'化石不是現在的生物。'}
+    ]
+  });
+}
+
+/* ===== Lesson 2 ===== */
+function runL2Food(){
+  runMatch({
+    key:'2-1', lessonId:2, weakLabel:'第2課・動物與食物配對',
+    leftTitle:'動物', rightTitle:'食物',
+    prompt:'先按左邊動物，再按右邊它吃的食物',
+    pairs:[
+      {id:'sq', left:'松鼠', right:'硬殼果', tip:'松鼠吃硬殼果。不同動物吃的食物不同。'},
+      {id:'be', left:'蜜蜂', right:'花蜜', tip:'蜜蜂吃花蜜。'},
+      {id:'sh', left:'綿羊', right:'草', tip:'綿羊吃草。'},
+      {id:'li', left:'獅子', right:'肉', tip:'獅子吃肉。'},
+      {id:'an', left:'食蟻獸', right:'螞蟻', tip:'食蟻獸吃螞蟻。'}
+    ]
+  });
+}
+
+function runL2Energy(){
+  const steps=[
+    {id:1,text:'動物取得食物'},
+    {id:2,text:'從食物得到能量'},
+    {id:3,text:'能量用於生命過程'}
+  ];
+  let order=shuffle(steps.map(s=>({...s})));
+  let attempts=0;
+  let sortScore=0;
+  $('lvlProgress').textContent='第一節：用 ▲▼ 排好「食物→能量→生命過程」的次序，再按「檢查」';
+  function drawSort(){
+    $('lvlBody').innerHTML='<div class="sort-list" id="sortList"></div>';
+    const list=$('sortList');
+    order.forEach((s,i)=>{
+      const row=document.createElement('div');
+      row.className='sort-row';
+      const ord=document.createElement('div');ord.className='ord';ord.textContent=String(i+1);
+      const card=document.createElement('div');card.className='card sort-card';card.textContent=s.text;
+      const btns=document.createElement('div');btns.className='sort-btns';
+      const up=document.createElement('button');up.type='button';up.textContent='▲';
+      const down=document.createElement('button');down.type='button';down.textContent='▼';
+      up.onclick=()=>{if(i===0)return;[order[i-1],order[i]]=[order[i],order[i-1]];drawSort()};
+      down.onclick=()=>{if(i===order.length-1)return;[order[i+1],order[i]]=[order[i],order[i+1]];drawSort()};
+      btns.appendChild(up);btns.appendChild(down);
+      row.appendChild(ord);row.appendChild(card);row.appendChild(btns);
+      list.appendChild(row);
+    });
+  }
+  drawSort();
+  $('lvlActions').innerHTML=`<button class="btn" id="chkSort">檢查次序</button>`;
+  $('chkSort').onclick=()=>{
+    attempts++;
+    const ok=order.every((s,i)=>s.id===i+1);
+    if(ok){
+      sortScore=attempts===1?1:0;
+      setFb(true, pick(praise)+' 動物要進食才有力氣！');
+      $('chkSort').disabled=true;
+      later(runEnergyBank,700);
+    }else{
+      setFb(false, pick(gentle)+' 記住口訣：動物要進食才有力氣；力氣用於三件事：生長、活動、繁殖。次序是：食物→能量→生命過程。');
+    }
+  };
+
+  function runEnergyBank(){
+    const answers=['生長與修復','活動','繁殖'];
+    const bank=shuffle(answers.concat(['製造食物']));
+    const filled=[];
+    let chosen=null;
+    const firstOk={};
+    $('lvlProgress').textContent='第二節：能量用於哪三個生命過程？先按詞庫，再按空格';
+    $('lvlActions').innerHTML='';
+    function draw(){
+      $('lvlBody').innerHTML='';
+      const sent=document.createElement('div');
+      sent.className='sentence';
+      sent.appendChild(document.createTextNode('能量用於生命過程：'));
+      for(let i=0;i<3;i++){
+        if(i>0) sent.appendChild(document.createTextNode('、'));
+        const sp=document.createElement('span');
+        sp.className='blank'+(filled[i]?' filled':'');
+        sp.textContent=filled[i]||'？';
+        sp.onclick=()=>{
+          if(filled[i])return;
+          if(!chosen){setFb(false,'請先在下面詞庫選一個詞');return}
+          const word=chosen;chosen=null;
+          const ok=answers.includes(word)&&!filled.includes(word);
+          if(!(i in firstOk)) firstOk[i]=ok;
+          if(ok){
+            filled[i]=word;
+            setFb(true, pick(praise));
+            draw();
+            if(filled.filter(Boolean).length===3){
+              const bankScore=Object.values(firstOk).filter(Boolean).length;
+              const correct=sortScore+bankScore;
+              $('lvlStars').textContent=starsFor(correct,4);
+              later(()=>finishLevel('2-2',correct,4,'第2課・能量與生命過程',2),700);
+            }
+          }else{
+            setFb(false, pick(gentle)+' 能量用於：生長與修復、活動、繁殖。（製造食物是葉的功能。）');
+            draw();
+          }
+        };
+        sent.appendChild(sp);
+      }
+      sent.appendChild(document.createTextNode('。'));
+      const lab=document.createElement('div');lab.className='hint';lab.textContent='詞庫（有一個是不對的）：';
+      const bankEl=document.createElement('div');bankEl.className='bank';
+      bank.forEach(w=>{
+        const c=document.createElement('div');
+        c.className='chip'+(filled.includes(w)?' used':'');
+        c.textContent=w;
+        c.onclick=()=>{
+          if(filled.includes(w))return;
+          chosen=w;
+          bankEl.querySelectorAll('.chip').forEach(x=>x.style.outline='');
+          c.style.outline='3px solid var(--accent)';
+          setFb(true,'現在按空格填入～');$('lvlFb').className='fb';
+        };
+        bankEl.appendChild(c);
+      });
+      $('lvlBody').appendChild(sent);
+      $('lvlBody').appendChild(lab);
+      $('lvlBody').appendChild(bankEl);
+    }
+    draw();
+  }
+}
+
+function runL2Habitat(){
+  runMCQ({
+    key:'2-3', lessonId:2, weakLabel:'第2課・棲息地與老虎例子',
+    qs:[
+      {q:'如果森林縮小了，住在這裡的動物通常會怎樣？',
+       opts:['食物不足','食物變得更多','完全沒有影響','一定立刻繁殖更多'],
+       ans:0, tip:'棲息地被破壞（例如森林縮小）會令食物不足。'},
+      {q:'森林縮小、食物不足之後，老虎的數量通常會？',
+       opts:['下降','快速上升','一定不變','全部搬去海裡'],
+       ans:0, tip:'食物不足會令老虎等動物數量下降。'},
+      {q:'我們應該怎樣做，才可以幫助這些動物？',
+       opts:['保護動物棲息地，讓牠們有足夠食物','再砍伐更多森林','把所有老虎帶走就可以','不用理會棲息地'],
+       ans:0, tip:'要保護動物棲息地，讓牠們有足夠食物。'}
+    ]
+  });
+}
+
+function runL2Danger(){
+  runMatch({
+    key:'2-4', lessonId:2, weakLabel:'第2課・遇危險反應配對',
+    leftTitle:'動物', rightTitle:'反應',
+    prompt:'先按左邊動物，再按右邊遇危險時的反應',
+    pairs:[
+      {id:'tu', left:'陸龜', right:'縮殼', tip:'口訣：遇危險——縮、斷、螫、逃。陸龜會縮殼。'},
+      {id:'ge', left:'壁虎', right:'斷尾', tip:'壁虎遇危險會斷尾。'},
+      {id:'wa', left:'黃蜂', right:'螫刺', tip:'黃蜂遇危險會螫刺。'},
+      {id:'ze', left:'斑馬', right:'逃跑', tip:'斑馬遇危險會逃跑。'}
+    ]
+  });
+}
+
+/* ===== Lesson 3（題意同對錯標準跟原測驗島） ===== */
+function runL3Parts(){
+  const PAIRS=[
+    {id:'leaf',part:'葉',func:'吸收陽光，製造食物'},
+    {id:'stem',part:'莖',func:'支撐植物；輸送水和養分'},
+    {id:'root',part:'根',func:'從泥土吸收水和養分；固定植物'}
+  ];
+  let selected=null, matched=new Set(), wrong=0;
+  $('lvlProgress').textContent='先按左邊部分，再按右邊功能';
+  $('lvlBody').innerHTML=`<div class="board">
+    <div class="col-t">植物部分</div><div class="col-t">功能</div>
+    <div class="parts" id="parts"></div><div class="funcs" id="funcs"></div></div>`;
+  const parts=$('parts'), funcs=$('funcs');
+  shuffle(PAIRS).forEach(p=>{
+    const el=document.createElement('div');
+    el.className='card part';el.dataset.id=p.id;el.textContent=p.part;
+    el.onclick=()=>{
+      if(matched.has(p.id))return;
+      document.querySelectorAll('.selected').forEach(c=>c.classList.remove('selected'));
+      selected=p.id;el.classList.add('selected');
+      setFb(true,'現在選擇右邊功能～');$('lvlFb').className='fb';
+    };
+    parts.appendChild(el);
+  });
+  shuffle(PAIRS).forEach(p=>{
+    const el=document.createElement('div');
+    el.className='card func';el.dataset.id=p.id;el.textContent=p.func;
+    el.onclick=()=>{
+      if(matched.has(p.id))return;
+      if(!selected){setFb(false,'請先按左邊的葉／莖／根');return}
+      if(selected===p.id){
+        matched.add(p.id);el.classList.add('matched');
+        Array.from(document.querySelectorAll('.part')).find(x=>x.dataset.id===p.id).classList.add('matched');
+        document.querySelectorAll('.selected').forEach(c=>c.classList.remove('selected'));
+        selected=null;setFb(true,pick(praise));
+        if(matched.size===3){
+          $('lvlStars').textContent='⭐⭐⭐';
+          later(()=>finishLevel('3-1',3-Math.min(wrong,2),3,'第3課・葉莖根配對',3),500);
+        }
+      }else{
+        wrong++;el.classList.add('shake');later(()=>el.classList.remove('shake'),400);
+        const c=PAIRS.find(x=>x.id===selected);
+        setFb(false, pick(gentle)+`（想一想：${c.part} 做甚麼？）`);
+      }
+    };
+    funcs.appendChild(el);
+  });
+}
+
+function runL3Sort(){
+  runSort({
+    key:'3-2', lessonId:3, weakLabel:'第3課・綠豆成長排序',
+    prompt:'用 ▲▼ 調好正確次序，再按「檢查」',
+    okMsg:'根先長，再長莖葉，有葉才需要陽光！',
+    badTip:'記住：先陰涼發芽 → 根 → 莖葉 → 先有葉再曬太陽',
+    steps:[
+      {id:1,text:'棉花＋綠豆'},
+      {id:2,text:'加水，先放陰涼處'},
+      {id:3,text:'綠豆先長出根'},
+      {id:4,text:'再長出莖和葉'},
+      {id:5,text:'長葉後移到有陽光的地方'}
+    ]
+  });
+}
+
+function runL3Celery(){
+  runMCQ({
+    key:'3-3', lessonId:3, weakLabel:'第3課・西芹實驗（莖輸送水）',
+    qs:[
+      {q:'西芹放進有食用色素的水裡，大約 20 分鐘後，通常會見到甚麼？',
+       opts:['莖和葉的顏色有變化','西芹立刻乾掉','綠豆長出根','泥土變黑色'],
+       ans:0, tip:'色素水會沿莖向上，葉都會有顏色變化。'},
+      {q:'這個西芹實驗主要證明甚麼？',
+       opts:['根會製造食物','莖能把水輸送到葉','葉會固定植物','種子不需要水'],
+       ans:1, tip:'莖負責輸送水和養分到葉。'}
+    ]
+  });
+}
+
+function runL3Light(){
+  runMCQ({
+    key:'3-4', lessonId:3, weakLabel:'第3課・向光／植物反應',
+    qs:[
+      {q:'幼苗只在一邊有陽光時，通常會怎樣生長？',
+       opts:['向着陽光的方向長','向着黑暗的方向長','完全不會生長','只會長根不長葉'],
+       ans:0, tip:'植物會向光生長。'},
+      {q:'昆蟲碰到捕蠅草的葉子，捕蠅草會？',
+       opts:['葉子合上','立刻開花','變成向日葵','根縮回泥土裡'],
+       ans:0, tip:'捕蠅草對觸碰有反應，葉子會合上。'},
+      {q:'向日葵通常會怎樣對陽光？',
+       opts:['向着陽光長／轉','永遠不動','只在夜晚開花','怕光所以避開'],
+       ans:0, tip:'向日葵會向着陽光。'},
+      {q:'以上例子說明植物會？',
+       opts:['對環境變化或光的方向做出反應','完全不受環境影響','只需要泥土就足夠','不需要空氣'],
+       ans:0, tip:'植物會對光、觸碰等環境變化做出反應。'}
+    ]
+  });
+}
+
+function runL3Vocab(){
+  const blanks=shuffle([
+    {s:'葉吸收陽光，用來____。', ans:'製造食物'},
+    {s:'根可以____植物。', ans:'固定'},
+    {s:'莖可以____植物。', ans:'支撐'},
+    {s:'莖也能把水和養分____到葉。', ans:'輸送'},
+    {s:'綠豆發芽時，通常____。', ans:'根先長'},
+    {s:'植物生長需要____、空氣和水。', ans:'陽光'}
+  ]);
+  const bank=shuffle(blanks.map(b=>b.ans));
+  let idx=0, correct=0, chosen=null, used=new Set();
+  $('lvlProgress').textContent='先按詞庫，再按句子中的空格填入（每個詞只用一次）';
+
+  function draw(){
+    chosen=null;
+    $('lvlBody').innerHTML='';
+    const sent=document.createElement('div');sent.className='sentence';sent.id='sent';
+    const B=blanks[idx];
+    const parts=B.s.split('____');
+    sent.appendChild(document.createTextNode(parts[0]));
+    const blank=document.createElement('span');blank.className='blank';blank.id='blank';blank.textContent='？';
+    sent.appendChild(blank);
+    sent.appendChild(document.createTextNode(parts[1]||''));
+    const hint=document.createElement('div');hint.className='hint';hint.textContent='詞庫（選一個再用）：';
+    const bankEl=document.createElement('div');bankEl.className='bank';bankEl.id='bank';
+    bank.forEach(w=>{
+      const c=document.createElement('div');
+      c.className='chip'+(used.has(w)?' used':'');
+      c.textContent=w;
+      c.onclick=()=>{
+        if(used.has(w))return;
+        bankEl.querySelectorAll('.chip').forEach(x=>x.style.outline='');
+        chosen=w;c.style.outline='3px solid var(--accent)';
+        setFb(true,'現在按空格填入～');$('lvlFb').className='fb';
+      };
+      bankEl.appendChild(c);
+    });
+    const prog=document.createElement('div');prog.className='progress';prog.textContent=`第 ${idx+1} / ${blanks.length} 題`;
+    $('lvlBody').appendChild(sent);
+    $('lvlBody').appendChild(hint);
+    $('lvlBody').appendChild(bankEl);
+    $('lvlBody').appendChild(prog);
+    blank.onclick=()=>{
+      if(!chosen){setFb(false,'請先在下面詞庫選一個詞');return}
+      blank.textContent=chosen;blank.classList.add('filled');
+      if(chosen===B.ans){
+        correct++;used.add(chosen);
+        setFb(true, pick(praise));
+        later(next,700);
+      }else{
+        setFb(false, pick(gentle)+` 這格應該是「${B.ans}」`);
+        blank.textContent='？';blank.classList.remove('filled');
+        chosen=null;
+        bankEl.querySelectorAll('.chip').forEach(x=>x.style.outline='');
+        later(()=>{
+          blank.textContent=B.ans;blank.classList.add('filled');
+          used.add(B.ans);
+          next();
+        },1100);
+      }
+    };
+  }
+  function next(){
+    idx++;
+    if(idx<blanks.length)draw();
+    else{
+      $('lvlStars').textContent=correct>=5?'⭐⭐⭐':correct>=3?'⭐⭐':'⭐';
+      finishLevel('3-5',correct,6,'第3課・詞庫填空',3);
+    }
+  }
+  draw();
+}
+
+function runL3Mini(){
+  runTF({
+    key:'3-6', lessonId:3, weakLabel:'第3課・小綜合判斷',
+    qs:[
+      {q:'葉的主要功能是固定植物？', tf:false, tip:'固定植物主要是根；葉是吸收陽光製造食物。'},
+      {q:'生命過程需要陽光、空氣和水？', tf:true, tip:'陽光、空氣、水都是重要條件。'},
+      {q:'植物缺少葉、莖、根其中一部分，就較難健康生長？', tf:true, tip:'三部分各有重要功能。'},
+      {q:'種子萌發通常需要水和合適的溫度？', tf:true, tip:'水和合適溫度幫助種子萌發。'}
+    ]
+  });
+}
+
+
+/* ===== Lesson 4 ===== */
+function runL4Water(){
+  runMatch({
+    key:'4-1', lessonId:4, weakLabel:'第4課・水污染來源配對',
+    leftTitle:'從哪裡來', rightTitle:'污染物',
+    prompt:'先按左邊來源，再按右邊對應的水污染',
+    pairs:[
+      {id:'ind', left:'工廠排出', right:'工業污水', tip:'口訣：水污四害——工廢、垃圾、油、網。工廠排出工業污水。'},
+      {id:'bea', left:'海灘上被丟掉', right:'海灘垃圾', tip:'海灘垃圾會造成水污染。'},
+      {id:'oil', left:'輪船泄漏', right:'輪船燃油', tip:'輪船燃油泄漏會污染水。'},
+      {id:'net', left:'捕魚後棄置', right:'廢棄漁網', tip:'廢棄漁網會造成水污染。'},
+      {id:'ble', left:'家裡用的漂白水', right:'家居漂白水', tip:'家居污水可以含有漂白水。'},
+      {id:'gre', left:'廚房殘渣', right:'油脂', tip:'家居污水可以含有油脂殘渣。'},
+      {id:'det', left:'家裡清洗用品', right:'清潔劑', tip:'家居污水可以含有清潔劑（例如洗潔精）。'}
+    ]
+  });
+}
+
+function runL4Effect(){
+  runMCQ({
+    key:'4-2', lessonId:4, weakLabel:'第4課・污染影響與雨水渠禁令',
+    qs:[
+      {q:'水污染會影響甚麼？',
+       opts:['動植物的生存和人類健康','只會令石頭變漂亮一點','令空氣自動變清新','完全沒有影響'],
+       ans:0, tip:'污染會影響動植物生存和人類健康。'},
+      {q:'可不可以將污水倒入雨水渠？',
+       opts:['不可以','可以，雨水渠專門收污水','倒進去會令海水更乾淨','只可以倒工業污水'],
+       ans:0, tip:'污水不可以倒入雨水渠，否則會流入河／海，造成水污染。'},
+      {q:'污染物流入河或海，通常會造成？',
+       opts:['水污染','只有空氣變香','植物立刻長得更快','雨一定停'],
+       ans:0, tip:'污染物流入河／海會造成水污染。'},
+      {q:'吃受污染的海產，可能會？',
+       opts:['影響健康','一定更有營養','令化石變成生物','對人完全沒有影響'],
+       ans:0, tip:'吃受污染海產會影響人類健康。'}
+    ]
+  });
+}
+
+function runL4Air(){
+  const items=shuffle([
+    {id:'smoke', label:'吸煙', yes:true, tip:'吸煙是空氣污染來源。'},
+    {id:'paint', label:'油漆／噴劑', yes:true, tip:'油漆／噴劑是空氣污染來源。'},
+    {id:'cook', label:'煮食油煙', yes:true, tip:'煮食油煙是空氣污染來源。'},
+    {id:'exh', label:'車／船／工廠廢氣', yes:true, tip:'汽車、輪船、工廠廢氣都是空氣污染來源。'},
+    {id:'fire', label:'山火', yes:true, tip:'山火（和未熄的火種）會造成空氣污染。'},
+    {id:'walk', label:'短程步行', yes:false, tip:'短程步行不是空氣污染來源，還可以減少污染。'},
+    {id:'bus', label:'乘集體運輸', yes:false, tip:'乘集體運輸不是空氣污染來源，還可以減少污染。'}
+  ]);
+  let picked=new Set();
+  let submitted=false;
+  $('lvlProgress').textContent='圈出所有空氣污染來源（可以選多於一項），再按「我選完了」';
+  function draw(){
+    $('lvlBody').innerHTML='';
+    const q=document.createElement('div');
+    q.className='qbox';
+    q.textContent='哪些會造成空氣污染？按一下選擇，再按一次取消。';
+    const ch=document.createElement('div');ch.className='choices';
+    items.forEach(it=>{
+      const b=document.createElement('div');
+      b.className='card choice'+(picked.has(it.id)?' picked':'');
+      b.textContent=it.label;
+      b.onclick=()=>{
+        if(submitted)return;
+        if(picked.has(it.id))picked.delete(it.id);else picked.add(it.id);
+        draw();
+      };
+      ch.appendChild(b);
+    });
+    $('lvlBody').appendChild(q);
+    $('lvlBody').appendChild(ch);
+  }
+  draw();
+  $('lvlActions').innerHTML=`<button class="btn" id="chkAir">我選完了</button>`;
+  $('chkAir').onclick=()=>{
+    if(submitted)return;
+    submitted=true;
+    let correct=0;
+    const misses=[];
+    const bodyChoices=$('lvlBody').querySelectorAll('.choice');
+    items.forEach((it,i)=>{
+      const on=picked.has(it.id);
+      const ok=(on===it.yes);
+      if(ok) correct++;
+      else misses.push(it.tip);
+      const el=bodyChoices[i];
+      el.style.pointerEvents='none';
+      el.classList.remove('picked');
+      if(it.yes) el.classList.add('correct');
+      if(on && !it.yes) el.classList.add('wrong');
+      if(!on && it.yes) el.classList.add('wrong');
+    });
+    if(correct===items.length){
+      setFb(true, pick(praise)+' 空污來源：煙、油漆／噴劑、油煙、車船工廠廢氣、山火。');
+    }else{
+      setFb(false, pick(gentle)+' '+(misses[0]||'')+' 口訣：空污多源——煙火車廠。短程步行和乘集體運輸不是污染來源。');
+    }
+    $('chkAir').disabled=true;
+    $('lvlStars').textContent=starsFor(correct,items.length);
+    later(()=>finishLevel('4-3',correct,items.length,'第4課・空氣污染來源',4),1100);
+  };
+}
+
+function runL4Reduce(){
+  runTF({
+    key:'4-4', lessonId:4, weakLabel:'第4課・減污做法判斷',
+    qs:[
+      {q:'燒烤後熄火種，可以減少空氣污染。', tf:true, tip:'燒烤後要熄火種，以免引起山火和空氣污染。'},
+      {q:'乘集體運輸，有助減少空氣污染。', tf:true, tip:'乘集體運輸可以減少空氣污染。'},
+      {q:'短程步行，有助減少空氣污染。', tf:true, tip:'短程可以步行，減少廢氣。'},
+      {q:'勸家人勿吸煙，有助減少空氣污染。', tf:true, tip:'勸家人不要吸煙，可以減少空氣污染。'},
+      {q:'經常只搭的士，是減少空氣污染的好方法。', tf:false, tip:'經常只搭的士不能減少空氣污染。應該乘集體運輸或短程步行。'},
+      {q:'過量用殺蟲劑，是減少污染的好方法。', tf:false, tip:'過量用殺蟲劑不正確，不能幫助減污。'}
+    ]
+  });
+}
+
+function runL4Aqhi(){
+  const bar=document.createElement('div');
+  bar.className='aqhi';
+  bar.innerHTML='<span style="background:#43a047">1–3<br/>低</span><span style="background:#fb8c00">4–6<br/>中</span><span style="background:#e53935">7<br/>高</span><span style="background:#b71c1c">8–10<br/>甚高</span><span style="background:#212121">10+<br/>嚴重</span>';
+  const qs=[
+    {q:'空氣質素健康指數（AQHI）1–3 代表哪一個等級？',
+     opts:['低','中','高','嚴重'], ans:0, tip:'AQHI 1–3 是「低」（綠色）。口訣：綠低橙中紅高，黑＝嚴重少外出。'},
+    {q:'AQHI 4–6 代表哪一個等級？',
+     opts:['中','低','甚高','嚴重'], ans:0, tip:'AQHI 4–6 是「中」。'},
+    {q:'AQHI 7 代表哪一個等級？',
+     opts:['高','低','中','嚴重'], ans:0, tip:'AQHI 7 是「高」。'},
+    {q:'AQHI 8–10 代表哪一個等級？',
+     opts:['甚高','低','中','高'], ans:0, tip:'AQHI 8–10 是「甚高」。'},
+    {q:'AQHI 10+ 代表哪一個等級？',
+     opts:['嚴重','低','中','高'], ans:0, tip:'AQHI 10+ 是「嚴重」。'},
+    {q:'當 AQHI 指數高時，兒童應該怎樣做？',
+     opts:['減少戶外劇烈活動','更加要到戶外劇烈運動','指數高低都沒有分別','一定要去跑步'],
+     ans:0, tip:'指數高時，兒童宜減少戶外劇烈活動。'}
+  ];
+  const list=shuffleMCQ(qs);
+  let i=0, correct=0, locked=false;
+  function draw(){
+    locked=false;
+    $('lvlProgress').textContent=`題目 ${i+1} / ${list.length}　（先看色階再作答）`;
+    const Q=list[i];
+    $('lvlBody').innerHTML='';
+    $('lvlBody').appendChild(bar);
+    const qbox=document.createElement('div');qbox.className='qbox';qbox.textContent=Q.q;
+    const ch=document.createElement('div');ch.className='choices';
+    Q.opts.forEach((t,idx)=>{
+      const b=document.createElement('div');b.className='card choice';b.textContent=t;
+      b.onclick=()=>{
+        if(locked)return;locked=true;
+        ch.querySelectorAll('.choice').forEach(c=>c.style.pointerEvents='none');
+        if(idx===Q.ans){correct++;b.classList.add('correct');setFb(true,pick(praise))}
+        else{b.classList.add('wrong');ch.children[Q.ans].classList.add('correct');setFb(false,pick(gentle)+' '+Q.tip)}
+        later(()=>{
+          i++;
+          if(i<list.length)draw();
+          else{
+            $('lvlStars').textContent=starsFor(correct,list.length);
+            finishLevel('4-5',correct,list.length,'第4課・AQHI 空氣質素健康指數',4);
+          }
+        },900);
+      };
+      ch.appendChild(b);
+    });
+    $('lvlBody').appendChild(qbox);
+    $('lvlBody').appendChild(ch);
+  }
+  draw();
+}
+
+function runL4Plastic(){
+  runMCQ({
+    key:'4-6', lessonId:4, weakLabel:'第4課・減塑護環境',
+    qs:[
+      {q:'想減少塑膠對環境的影響，我們應該怎樣做？',
+       opts:['少用膠樽，用完放入回收桶','用越多膠樽越好','用完立刻丟入海','膠樽不用回收'],
+       ans:0, tip:'護環境：少用膠、要回收。少用膠樽，並放入回收桶。'},
+      {q:'製造塑膠的過程，可能引起？',
+       opts:['空氣污染','令海水自動變乾淨','化石變成生物','植物一定長得更好'],
+       ans:0, tip:'製塑過程可致空氣污染。'},
+      {q:'亂丟膠（例如膠樽）會造成？',
+       opts:['水污染','空氣自動變清新','一定沒有影響','令雨水渠可以收污水'],
+       ans:0, tip:'亂棄膠會造成水污染。'}
+    ]
+  });
+}
+
+/* ===== 四課小綜合 ===== */
+function runMixed(){
+  runMCQ({
+    key:MIXED_ID, lessonId:0, weakLabel:'四課小綜合（混合概念）',
+    qs:[
+      {q:'機械狗會動，所以一定是生物？',
+       opts:['不正確','正確','機械狗和小狗完全一樣','會動就等於有生命'],
+       ans:0, tip:'會動不一定是生物。機械狗會動，但是非生物。'},
+      {q:'種子是生物還是非生物？',
+       opts:['生物','非生物','和路牌一樣','要開花才算是生物'],
+       ans:0, tip:'種子是生物，可以發芽生長。'},
+      {q:'生物「三可以」是指哪三樣？',
+       opts:['對刺激做出反應、生長、繁殖','只會動，不可以生長','製造汽車、路牌、垃圾桶','一定要吃肉才有能量'],
+       ans:0, tip:'生物三可以：反應、生長和繁殖；非生物三不可以。'},
+      {q:'蜜蜂主要吃甚麼？',
+       opts:['花蜜','硬殼果','草','肉'],
+       ans:0, tip:'蜜蜂吃花蜜。不同動物吃的食物不同。'},
+      {q:'森林縮小之後，老虎數量為甚麼可能下降？',
+       opts:['棲息地被破壞，食物不足','老虎不需要食物','森林變小了食物會更多','和棲息地無關'],
+       ans:0, tip:'棲息地被破壞（森林縮小）→ 食物不足 → 動物數量下降。要保護動物棲息地。'},
+      {q:'壁虎遇危險時，通常會怎樣保護自己？',
+       opts:['斷尾','縮殼','螫刺','變成機械狗'],
+       ans:0, tip:'口訣：遇危險——縮、斷、螫、逃。壁虎會斷尾。'},
+      {q:'葉的主要功能是？',
+       opts:['吸收陽光，製造食物','固定植物','只負責輸送污水','令種子變成化石'],
+       ans:0, tip:'葉：吸陽光、造食物。固定植物主要是根。'},
+      {q:'西芹放進有食用色素的水裡，主要證明甚麼？',
+       opts:['莖能把水輸送到葉','根會製造食物','葉會固定植物','植物不需要水'],
+       ans:0, tip:'莖負責支撐植物，並輸送水和養分。'},
+      {q:'可不可以將污水倒入雨水渠？',
+       opts:['不可以','可以','只可以倒漂白水','倒進去會令海更乾淨'],
+       ans:0, tip:'污水不可以倒入雨水渠。'},
+      {q:'AQHI 顯示 10+，代表甚麼？兒童又應該怎樣做？',
+       opts:['嚴重；兒童宜減少戶外劇烈活動','低；適合長時間劇烈運動','中；一定要去跑步','和健康無關'],
+       ans:0, tip:'AQHI 10+ 是「嚴重」；指數高時兒童宜減少戶外劇烈活動。'}
+    ]
+  });
+}
+
+/* ===== Summary ===== */
+function showSummary(){
+  show('summary');
+  let c=0,t=0;
+  const weaks=[];
+  const lessonRows=[];
+  LESSONS.forEach(L=>{
+    let lc=0,lt=0, incomplete=0;
+    LEVELS[L.id].forEach(lv=>{
+      const d=state.done[lv.id];
+      if(!d){incomplete++;weaks.push(`第${L.id}課・${lv.name}（未完成）`);return}
+      lc+=d.correct;lt+=d.total;
+      if(d.weak&&d.weakLabel)weaks.push(d.weakLabel);
+    });
+    c+=lc;t+=lt;
+    const pct=lt?Math.round(lc/lt*100):0;
+    const mark=(!lt||incomplete)?'未完成':(pct<67?'較弱':(pct<85?'尚可':'穩妥'));
+    lessonRows.push(`第${L.id}課 ${L.name}：${lt?`${lc} / ${lt}（${pct}%）`:'未作答'} · ${mark}`);
+  });
+  const md=state.done[MIXED_ID];
+  if(!md){
+    weaks.push('四課小綜合（未完成）');
+    lessonRows.push('四課小綜合：未作答');
+  }else{
+    c+=md.correct;t+=md.total;
+    const pct=Math.round(md.correct/md.total*100);
+    const mark=pct<67?'較弱':(pct<85?'尚可':'穩妥');
+    lessonRows.push(`四課小綜合：${md.correct} / ${md.total}（${pct}%） · ${mark}`);
+    if(md.weak&&md.weakLabel)weaks.push(md.weakLabel);
+  }
+  const pct=t?Math.round(c/t*100):0;
+  const stars=pct>=85?3:pct>=65?2:1;
+  $('sumScore').textContent=`本次得分 ${c} / ${t}（${pct}%）`;
+  $('sumStars').textContent='⭐'.repeat(stars)+'☆'.repeat(3-stars);
+  $('sumEmoji').textContent=stars===3?'🎀😺':'🌱✨';
+  $('sumMsg').textContent=stars===3?'很棒！四課科學概念都頗為穩妥了！':
+    stars===2?'做得不錯！再溫習一下較弱的那一課就更棒～':'加油！返回首頁，重玩較弱的課和關卡就可以～';
+
+  const by=$('sumByLesson');
+  by.innerHTML='<strong>分課表現：</strong><ul>'+lessonRows.map(w=>`<li>${esc(w)}</li>`).join('')+'</ul>';
+
+  const unique=[...new Set(weaks)];
+  $('sumWeak').innerHTML=unique.length
+    ?`<strong>家長參考・較弱題型／課：</strong><ul>${unique.map(w=>`<li>${esc(w)}</li>`).join('')}</ul>`
+    :`<strong>家長參考：</strong>各課表現都頗為穩妥，可以偶爾重玩分類、配對和詞庫來鞏固。`;
+}
+
+const RUNNERS={
+  l1classify:runL1Classify,l1think:runL1Think,l1can:runL1Can,l1mini:runL1Mini,
+  l2food:runL2Food,l2energy:runL2Energy,l2habitat:runL2Habitat,l2danger:runL2Danger,
+  l3parts:runL3Parts,l3sort:runL3Sort,l3celery:runL3Celery,l3light:runL3Light,l3vocab:runL3Vocab,l3mini:runL3Mini,
+  l4water:runL4Water,l4effect:runL4Effect,l4air:runL4Air,l4reduce:runL4Reduce,l4aqhi:runL4Aqhi,l4plastic:runL4Plastic
+};
+
+renderHome();
+})();
+</script>
+</body>
+</html>
